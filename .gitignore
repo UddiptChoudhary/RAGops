@@ -1,0 +1,32 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Secrets & runtime state (never commit API keys or live volumes)
+.env
+*.env
+!.env.example
+!rag-app/.env.example
+data/
+backups/
+*.faiss
+*.tar.gz
+*.log
+
+# Terraform local state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!**/terraform.tfvars.example
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

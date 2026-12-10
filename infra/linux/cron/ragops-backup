@@ -1,0 +1,9 @@
+# Scheduled maintenance jobs for RAGOps (/etc/cron.d/ragops-backup)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# Daily FAISS & upload backup at 02:00 UTC
+0 2 * * * ragops /opt/ragops/scripts/backup_faiss.sh >> /var/log/ragops/backup.log 2>&1
+
+# Health check probe every 5 minutes
+*/5 * * * * ragops /opt/ragops/scripts/healthcheck.sh >> /var/log/ragops/healthcheck.log 2>&1

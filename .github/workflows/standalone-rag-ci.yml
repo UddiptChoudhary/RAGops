@@ -1,0 +1,43 @@
+name: Standalone RAG App Verification
+
+on:
+  push:
+    paths:
+      - "rag-app/**"
+      - ".github/workflows/standalone-rag-ci.yml"
+  pull_request:
+    paths:
+      - "rag-app/**"
+
+jobs:
+  verify-standalone:
+    name: Verify rag-app works standalone
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy rag-app to isolated directory (simulate standalone repo)
+        run: |
+          mkdir -p /tmp/standalone-rag
+          cp -r rag-app/. /tmp/standalone-rag/
+
+      - name: Boot standalone docker-compose.yml and verify API
+        working-directory: /tmp/standalone-rag
+        run: |
+          cp .env.example .env
+          docker compose up -d --build
+          trap 'docker compose down -v' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/healthz; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS -X POST http://127.0.0.1:8000/api/v1/ingest/text \
+            -H "Content-Type: application/json" \
+            -d '{"title":"standalone.md","content":"Standalone Multimodal RAG verifies cleanly."}'
+          curl -fsS -X POST http://127.0.0.1:8000/api/v1/query \
+            -H "Content-Type: application/json" \
+            -d '{"question":"How does standalone Multimodal RAG verify?"}'

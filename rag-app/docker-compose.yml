@@ -1,0 +1,37 @@
+# Standalone deployment compose file for Multimodal RAG (no RAGOps infra required)
+services:
+  multimodal-rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: multimodal-rag:local
+    container_name: multimodal-rag-standalone
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /app/data
+      FAISS_INDEX_DIR: /app/data/faiss_index
+      UPLOAD_DIR: /app/data/uploads
+    ports:
+      - "8000:8000"
+    volumes:
+      - standalone_rag_data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  standalone_rag_data:

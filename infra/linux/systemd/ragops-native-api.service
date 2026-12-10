@@ -1,0 +1,30 @@
+# Optional native systemd unit for running rag-app directly on Ubuntu without Docker
+# Useful for comparing native Linux process/cgroup isolation vs containerized execution.
+[Unit]
+Description=Multimodal RAG FastAPI Native Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ragops
+Group=ragops
+WorkingDirectory=/opt/ragops/rag-app
+EnvironmentFile=/opt/ragops/rag-app/.env
+ExecStart=/opt/ragops/rag-app/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ragops-native-api
+
+# Systemd cgroup & security hardening
+MemoryMax=1536M
+CPUQuota=150%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ragops /opt/ragops/rag-app/data
+
+[Install]
+WantedBy=multi-user.target

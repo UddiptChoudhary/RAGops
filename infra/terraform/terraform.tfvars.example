@@ -1,0 +1,6 @@
+aws_region          = "us-east-1"
+project_name        = "ragops"
+instance_type       = "t3.medium"
+ssh_public_key      = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithYourPublicKey user@host"
+allowed_ssh_cidr    = "203.0.113.10/32"
+data_volume_size_gb = 20
