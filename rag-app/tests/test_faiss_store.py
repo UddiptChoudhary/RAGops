@@ -40,8 +40,20 @@ def test_faiss_delete_document(tmp_path: Path) -> None:
     provider = LocalProvider(embedding_dim=128)
     store = FaissVectorStore(index_dir=index_dir, embedding_dim=128)
 
-    store.add_chunks("doc-a", "a.txt", "text", ["alpha document"], provider.embed_texts(["alpha document"]))
-    store.add_chunks("doc-b", "b.txt", "text", ["beta document"], provider.embed_texts(["beta document"]))
+    store.add_chunks(
+        "doc-a",
+        "a.txt",
+        "text",
+        ["alpha document"],
+        provider.embed_texts(["alpha document"]),
+    )
+    store.add_chunks(
+        "doc-b",
+        "b.txt",
+        "text",
+        ["beta document"],
+        provider.embed_texts(["beta document"]),
+    )
     assert store.total_chunks == 2
 
     removed = store.delete_document("doc-a")

@@ -5,7 +5,7 @@ import os
 import tempfile
 import threading
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -83,7 +83,10 @@ class FaissVectorStore:
         payload = [asdict(c) for c in self._chunks]
         self._atomic_write_bytes(
             self.meta_path,
-            lambda p: p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"),
+            lambda p: p.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            ),
         )
 
     @property
@@ -119,16 +122,19 @@ class FaissVectorStore:
             return 0
         if embeddings.shape != (len(texts), self.embedding_dim):
             raise ValueError(
-                f"Expected embeddings shape {(len(texts), self.embedding_dim)}, got {embeddings.shape}"
+                f"Expected embeddings shape {(len(texts), self.embedding_dim)}, "
+                f"got {embeddings.shape}"
             )
 
         vectors = np.ascontiguousarray(embeddings, dtype=np.float32)
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         base_meta = metadata or {}
 
         with self._lock:
             if not self.index_path.exists() or not self.meta_path.exists():
-                raise RuntimeError("FAISS index files missing on disk; restore or reinitialize store")
+                raise RuntimeError(
+                    "FAISS index files missing on disk; restore or reinitialize store"
+                )
 
             self._index.add(vectors)
             for idx, text in enumerate(texts):
@@ -158,12 +164,15 @@ class FaissVectorStore:
             if not self.index_path.exists():
                 raise RuntimeError("FAISS index file missing on disk")
 
-            q = np.ascontiguousarray(query_embedding.reshape(1, self.embedding_dim), dtype=np.float32)
+            q = np.ascontiguousarray(
+                query_embedding.reshape(1, self.embedding_dim),
+                dtype=np.float32,
+            )
             search_k = len(self._chunks) if modality_filter else min(top_k, len(self._chunks))
             scores, indices = self._index.search(q, search_k)
 
             results: list[tuple[StoredChunk, float]] = []
-            for score, idx in zip(scores[0], indices[0]):
+            for score, idx in zip(scores[0], indices[0], strict=True):
                 if idx < 0 or idx >= len(self._chunks):
                     continue
                 chunk = self._chunks[idx]

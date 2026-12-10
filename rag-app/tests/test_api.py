@@ -27,7 +27,10 @@ def test_ingest_text_image_query_and_delete(client: TestClient) -> None:
         "/api/v1/ingest/text",
         json={
             "title": "systemd-runbook.md",
-            "content": "Use systemctl restart ragops-api and journalctl -u ragops-api to inspect crashes.",
+            "content": (
+                "Use systemctl restart ragops-api and journalctl -u ragops-api "
+                "to inspect crashes."
+            ),
             "metadata": {"team": "sre"},
         },
     )
